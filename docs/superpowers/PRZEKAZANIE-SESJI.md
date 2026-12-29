@@ -3,7 +3,7 @@
 Plik dla Claude na innym komputerze. Przeczytaj go w całości, potem projekt i plan:
 
 - Projekt: `docs/superpowers/specs/2026-12-29-zapisane-wyszukiwania-i-scrapery-csharp-design.md`
-- Plan, 19 zadań: `docs/superpowers/plans/2026-12-29-zapisane-wyszukiwania-i-scrapery-csharp.md`
+- Plan, 21 zadań (20 i 21 dopisane po pełnym przeglądzie lzx.pl, 20 wykonywane przed 19): `docs/superpowers/plans/2026-12-29-zapisane-wyszukiwania-i-scrapery-csharp.md`
 
 ## Gdzie jesteśmy
 
@@ -30,10 +30,12 @@ Użytkownik chce mieć wszystkie funkcje lzx.pl i lepszą szatę graficzną.
 
 Wyszukiwanie z wklejonego linku, interwały 2/5/10/15/30 min oraz 1/2/3/4/8/12/24 h, godziny działania od–do, alert o zmianie ceny, włącz/wyłącz, nazwy, statystyki, liczniki limitów, ulubione, archiwum, powiadomienia e-mail, przeglądarka i telefon, RSS, usuwanie konta, konta demo, ponad 100 portali. Ceny: pakiety 8–138 zł, abonamenty 15–299 zł. Technologia: Angular 9, prawdopodobnie ASP.NET Core, blog na WordPressie, Cloudflare, CashBill/PayU.
 
+Przegląd z 2026-12-29: ekrany konta demo „Motoryzacja”, logowanie, rejestracja, reset hasła, FAQ, regulamin i artykuły (produktowe w całości, pozostałe przeszukane pod kątem funkcji). Nieobejrzane: prawdziwe konto, aplikacja mobilna, zakup. Doszły: podgląd linku („skanuj”), wspólna lista ofert z szukaniem, godziny osobno dla każdego kanału, logowanie Google/Facebook/Apple, historia płatności i subskrypcji, darmowy pierwszy miesiąc (100 sprawdzeń dziennie). Porównanie i rzeczy świadomie pominięte: rozdział 10 projektu.
+
 ### Kolejność
 
 - **Część A:** .NET 10, test portali z VPS, baza, scrapery wszystkich portali w C#, zapisane wyszukiwania, usunięcie przepisanych skryptów Pythona (zadania 1–11).
-- **Część B:** nowa szata, monitoring z linku, godziny działania i alert o cenie, ulubione, push, RSS, limity planów (zadania 12–18), potem wdrożenie (19).
+- **Część B:** nowa szata, monitoring z linku, godziny działania i alert o cenie, lista ofert z ulubionymi i archiwum, push i ustawienia kanałów, RSS, limity planów (zadania 12–18), konto i strony publiczne (20), potem wdrożenie (19). Kolejne portale (21) mogą być po wdrożeniu.
 
 ## Decyzje i dlaczego
 
@@ -74,6 +76,7 @@ Wyszukiwanie z wklejonego linku, interwały 2/5/10/15/30 min oraz 1/2/3/4/8/12/2
 - Zadanie 2: VPS.
 - Zadanie 3: nowa, pusta baza lokalna wskazana w `configuration.xml`.
 - Zadanie 12: rozmowa o wyglądzie.
+- Zadanie 20: treść regulaminu i polityki prywatności, klient OAuth Google (sekretu nie wklejać na czacie).
 
 ## Co zainstalować i przenieść na nowy komputer
 

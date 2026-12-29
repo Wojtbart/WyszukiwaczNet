@@ -231,7 +231,7 @@ Zasady:
 
 ## 10. Część B: funkcje
 
-**[Ty]** Wszystkie poniższe funkcje są w planie. Szczegóły zachowania to **[Propozycja]**.
+**[Ty]** Funkcje z pierwszej tabeli są w planie. Szczegóły zachowania to **[Propozycja]**.
 
 | Funkcja | Jak działa |
 |---|---|
@@ -244,7 +244,34 @@ Zasady:
 | **RSS** | Osobny tajny adres dla każdego wyszukiwania, z możliwością wygenerowania nowego. Kto zna adres, widzi oferty, ale nie konto. |
 | **Limity planów** | Egzekwuje limity, które już są w `PlanLimits`: free 1 alert, 2 portale, co 360 min; premium co 15 min; pro co 5 min, bez limitu alertów i portali. Po obniżeniu planu nadmiarowe alerty są wstrzymywane, nie kasowane. Konto administratora nie ma limitów. |
 
-**Kolejność:** szata, monitoring z linku, godziny i alert o cenie, ulubione, push, RSS, limity.
+### Dopisane po pełnym przeglądzie lzx.pl (2026-12-29)
+
+Obejrzane: ekrany konta demo, logowanie, rejestracja, reset hasła, FAQ, regulamin i artykuły. Tych rzeczy brakowało w projekcie. Wszystkie to **[Propozycja]**.
+
+| Funkcja | Jak działa |
+|---|---|
+| **Podgląd linku** | Przycisk „Sprawdź” przy wklejonym adresie pokazuje rozpoznany portal i pierwsze oferty przed zapisaniem. |
+| **Lista znalezionych ofert** | Jedna lista z wszystkich wyszukiwań: szukanie po tytule, filtr po wyszukiwaniu i portalu, strony po 10/20/50/100. |
+| **Archiwum** | Przeniesienie oferty do archiwum i z powrotem, widok: nowe, archiwalne, wszystkie. Dotyczy tylko danego użytkownika. |
+| **Ustawienia kanałów** | Dla całego konta: włącz/wyłącz każdy kanał i godziny, w których wolno mu wysyłać. Oferty znalezione poza godzinami są od razu na liście w aplikacji, a wiadomość przychodzi zbiorczo po otwarciu okna. |
+| **Usunięcie konta** | Po podaniu hasła. Kasuje konto, wyszukiwania, ulubione i powiadomienia, a płatną subskrypcję anuluje wcześniej w Stripe. |
+| **Logowanie przez Google** | lzx.pl ma też Facebooka i Apple; proponuję zacząć od Google. |
+| **Historia płatności** | Odnośnik do portalu klienta Stripe z płatnościami i fakturami. |
+| **Strony publiczne** | Obsługiwane portale, FAQ, regulamin i polityka prywatności oraz zgoda na regulamin przy rejestracji. Treść prawną dostarczasz Ty. |
+| **Konto demo** | Podgląd aplikacji bez rejestracji, tylko do odczytu. |
+| **Kolejne portale** | Lista lzx.pl ma ponad 100 serwisów. Pierwsza partia to te popularne u nich: Allegro Lokalnie, Vinted, Lento, Autoplac, Ovoko, Mobile.de, Morizon, Domiporta, Adresowo, Kleinanzeigen. Żaden nie był jeszcze testowany. |
+
+**Świadomie inaczej niż lzx.pl** (możesz zmienić):
+
+- **Rozliczanie:** lzx.pl sprzedaje sprawdzenia (pakiety 1000–50 000 oraz abonamenty 100–10 000 dziennie) i daje pierwszy miesiąc za darmo. Tu zostają plany free, premium i pro, bez pakietów i bez okresu próbnego.
+- **Interwał:** lzx.pl schodzi do 2 min. Tu najkrótszy w planie pro to 5 min.
+- **Aplikacja mobilna:** zamiast osobnej w Google Play i App Store jest push w przeglądarce telefonu.
+- **Allegro:** pominięte. Oficjalne API wymaga weryfikacji, a regulamin lzx.pl dopuszcza monitoring Allegro tylko dla sprzedających.
+- **Blog i czat z obsługą:** pominięte.
+
+Jeden stary artykuł lzx.pl wspomina o historii VIN i porównywarce pojazdów. W koncie demo ich nie ma, więc nie są w planie.
+
+**Kolejność:** szata, monitoring z linku, godziny i alert o cenie, lista ofert z ulubionymi i archiwum, push i ustawienia kanałów, RSS, limity, konto i strony publiczne, kolejne portale.
 
 ## 11. Testy
 

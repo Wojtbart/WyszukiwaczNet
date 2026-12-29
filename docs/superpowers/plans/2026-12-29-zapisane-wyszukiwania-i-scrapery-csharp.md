@@ -21,7 +21,7 @@
 - Wszystkie daty w bazie w UTC; harmonogram dzienny w strefie `Europe/Warsaw`.
 - Interwał alertu: 1–1440 min. Limit czasu strony: 30 s.
 - Serwis (host bez `www.`; `olx.pl`, `otomoto.pl` i `sprzedajemy.pl` są wspólne dla kilku portali): jedno zapytanie naraz, min. 2 s odstępu, pamięć podręczna strony 60 s, przerwa 15 min po 403 lub 429.
-- Wygląd stron bez zmian do zadania 12. Ekrany z zadań 13–18 powstają według dokumentu wyglądu z zadania 12.
+- Wygląd stron bez zmian do zadania 12. Ekrany z zadań 13–18, 20 i 21 powstają według dokumentu wyglądu z zadania 12.
 - Nowe pola w bazie z części B: osobna migracja w zadaniu, które ich używa.
 
 ## Review Focus
@@ -501,7 +501,7 @@ Zachowanie każdej funkcji opisuje rozdział 10 projektu. Nowe endpointy biorą 
 
 **Bramka:** kod dopiero po akceptacji wyglądu przez użytkownika.
 
-- [ ] **Step 1:** `superpowers:brainstorming`: styl, kolory, układ, telefon. Pytania jedno na raz. Makiety: lista wyszukiwań (nazwa, stan, statystyki, edycja, pauza), wyniki, karta oferty, ulubione, ustawienia powiadomień.
+- [ ] **Step 1:** `superpowers:brainstorming`: styl, kolory, układ, telefon. Pytania jedno na raz. Makiety: lista wyszukiwań (nazwa, stan, statystyki, edycja, pauza), wyniki, karta oferty, znalezione oferty z archiwum, ulubione, ustawienia powiadomień i kanałów, konto, strony publiczne.
 - [ ] **Step 2:** Zapisz `docs/superpowers/specs/<data>-szata-graficzna-design.md` i poczekaj na akceptację.
 - [ ] **Step 3:** Napisz osobny plan (`superpowers:writing-plans`) i wykonaj go. Obejmuje wszystkie istniejące strony oraz edycję i pauzę wyszukiwań (`PUT` i `PATCH` z zadania 10).
 - [ ] **Step 4:** Sprawdź w przeglądarce na komputerze i w szerokości telefonu 375 px. Build frontendu: 0 błędów.
@@ -530,8 +530,9 @@ sortowanie od najnowszych jest dopisywane, pozostałe parametry użytkownika zos
 ```
 
 - [ ] **Step 2:** Zaimplementuj. Automatyczne przekierowania wyłączone w obu fetcherach; najwyżej 3 ręczne, każde sprawdzane tą samą listą.
-- [ ] **Step 3:** Dodaj pole linku w formularzu, z rozpoznanym portalem obok. Testy PASS. W przeglądarce: link OLX z filtrem ceny daje tylko oferty w tym przedziale.
-- [ ] **Step 4: Punkt commita:** `feat: monitoring z wklejonego linku`
+- [ ] **Step 3:** Podgląd: `POST /api/searches/preview` z `{ url }` zwraca `{ platform, offers }` (najwyżej 5 ofert) i nic nie zapisuje w bazie. Testy: zły adres → 400 z opisem; `Blocked` i `LayoutChanged` → czytelny błąd, nie pusta lista; ponad 10 podglądów na minutę od użytkownika → 429.
+- [ ] **Step 4:** Dodaj w formularzu pole linku i przycisk „Sprawdź”, z rozpoznanym portalem i ofertami z podglądu. Testy PASS. W przeglądarce: link OLX z filtrem ceny daje tylko oferty w tym przedziale.
+- [ ] **Step 5: Punkt commita:** `feat: monitoring z wklejonego linku`
 
 ---
 
@@ -559,21 +560,23 @@ zmiana ceny wykryta przez wyszukiwanie A nie zabiera alertu wyszukiwaniu B
 
 ---
 
-### Task 15: Ulubione
+### Task 15: Lista znalezionych ofert, ulubione i archiwum
 
 **Files:**
-- Create: encja `FavoriteOffer` (`user_id` + `offer_id` jako klucz, `note` do 1000 znaków, `created_at`), migracja, `Controllers/FavoritesController.cs`, strona ulubionych, test `FavoritesControllerTests.cs`
+- Create: encje `FavoriteOffer` (`user_id` + `offer_id` jako klucz, `note` do 1000 znaków, `created_at`) i `ArchivedOffer` (`user_id` + `offer_id` jako klucz, `created_at`), migracja, `Controllers/FavoritesController.cs`, `Controllers/FoundOffersController.cs`, strony ulubionych i znalezionych ofert, testy `FavoritesControllerTests.cs`, `FoundOffersControllerTests.cs`
 
 **Interfaces:**
 - Produces: `GET /api/favorites` (z historią ceny), `PUT /api/favorites/{offerId}` z `{ note }`, `DELETE /api/favorites/{offerId}`
+- Produces: `GET /api/found-offers?state=new|archived|all&search=&searchId=&platform=&page=1&pageSize=20` → `{ total, items }`; `PUT` i `DELETE /api/found-offers/{offerId}/archive`
 
-- [ ] **Step 1:** Testy: dodanie dwa razy daje jeden wpis; drugi użytkownik nie widzi wpisu ani notatki; nieistniejąca oferta → 404; historia ceny rosnąco po dacie.
-- [ ] **Step 2:** Zaimplementuj API, gwiazdkę przy ofertach i stronę. Testy PASS, sprawdzenie w przeglądarce.
-- [ ] **Step 3: Punkt commita:** `feat: ulubione oferty`
+- [ ] **Step 1:** Testy ulubionych: dodanie dwa razy daje jeden wpis; drugi użytkownik nie widzi wpisu ani notatki; nieistniejąca oferta → 404; historia ceny rosnąco po dacie.
+- [ ] **Step 2:** Testy listy: oferta z dwóch wyszukiwań tego samego użytkownika jest raz; cudze oferty niewidoczne; archiwizacja przez A nie zmienia listy B; `%` i `_` w `search` traktowane dosłownie; `pageSize` inny niż 10/20/50/100 → 400; najnowsze (`first_seen_at`) na górze; ulubiona oferta w archiwum zostaje w ulubionych.
+- [ ] **Step 3:** Zaimplementuj API, gwiazdkę i archiwizację przy ofertach oraz strony. Testy PASS, sprawdzenie w przeglądarce.
+- [ ] **Step 4: Punkt commita:** `feat: lista ofert, ulubione i archiwum`
 
 ---
 
-### Task 16: Powiadomienia push
+### Task 16: Powiadomienia push i ustawienia kanałów
 
 **Files:**
 - Create: encja `PushSubscription` (`endpoint` unikalny, `p256dh`, `auth`, `user_id`), migracja, `Controllers/PushController.cs`, `Services/PushSender.cs`, `wwwroot/service-worker.js`, `wwwroot/manifest.webmanifest`, ikony, test `PushSenderTests.cs`
@@ -583,7 +586,16 @@ zmiana ceny wykryta przez wyszukiwanie A nie zabiera alertu wyszukiwaniu B
 - [ ] **Step 2:** Testy: odpowiedź 404 lub 410 usuwa subskrypcję; błąd push nie zatrzymuje innych kanałów; wylogowanie usuwa subskrypcję tej przeglądarki; ten sam `endpoint` po zalogowaniu innej osoby należy już tylko do niej; `endpoint` musi być `https` i nie może wskazywać adresu prywatnego.
 - [ ] **Step 3:** Zaimplementuj. Zgoda przeglądarki dopiero po kliknięciu przycisku. Service worker tylko pokazuje powiadomienia i otwiera ofertę, niczego nie zapisuje w pamięci podręcznej (Blazor Server wymaga połączenia).
 - [ ] **Step 4:** Sprawdź na komputerze (Chrome, Firefox). Telefon po wdrożeniu, bo push wymaga HTTPS.
-- [ ] **Step 5: Punkt commita:** `feat: powiadomienia push`
+- [ ] **Step 5:** Ustawienia kanałów. Encja `UserChannelSetting` (`user_id` + `channel` jako klucz; `channel`: `email`, `discord`, `sms`, `push`; `enabled` domyślnie `true`; `active_from`, `active_to`: `time null`, oba albo żadne), encja `PendingNotification` (`user_id`, `channel`, `saved_search_id`, `offer_id`, `created_at`), migracja, `GET` i `PUT /api/channel-settings`, sekcja w ustawieniach. Testy:
+
+```csharp
+brak wiersza ustawień → kanał działa całą dobę;  kanał wyłączony → brak wysyłki, oferty są w aplikacji
+okno 08:00–20:00, oferty o 23:00 i 02:00 → jedna wiadomość po 08:00 (czas polski);  okno przez północ 22:00–06:00
+dispatcher wysyła zaległe, gdy okno jest otwarte, i usuwa je dopiero po udanej wysyłce
+wyłączenie kanału lub usunięcie wyszukiwania kasuje jego zaległe wpisy;  od == do → 400
+```
+
+- [ ] **Step 6: Punkt commita:** `feat: powiadomienia push i ustawienia kanałów`
 
 ---
 
@@ -626,6 +638,51 @@ status "past_due" → limity free;  administrator → bez limitów
 
 ---
 
+### Task 20: Konto i strony publiczne
+
+Wykonywane przed zadaniem 19 (numer 19 zostaje, bo odwołują się do niego inne miejsca). Usunięcie konta, regulamin i polityka prywatności muszą być gotowe przed otwarciem rejestracji dla obcych.
+
+**Files:**
+- Create: `Services/AccountDeletionService.cs`, `Services/GoogleLoginService.cs`, `Services/DemoGuard.cs`, migracja (`users.terms_accepted_at`, `users.google_subject` unikalny, `users.is_demo`), strony `/portale`, `/faq`, `/regulamin`, `/prywatnosc`, testy `AccountTests.cs`, `DemoAccountTests.cs`
+- Modify: `UsersController.cs`, `SubscriptionsController.cs`, `Register.razor`, `Login.razor`, `Account.razor`, `Billing.razor`
+
+**Interfaces:**
+- Produces: `DELETE /api/users/me` z `{ password }`; `POST /api/users/google`; `POST /api/users/demo`; `POST /api/subscriptions/portal` (adres portalu klienta Stripe). Użytkownik zawsze z tokenu.
+
+- [ ] **Step 1:** Poproś użytkownika o treść regulaminu i polityki prywatności oraz o klienta OAuth z Google Cloud (sekret poza czatem i repozytorium). Nie pisz za niego treści prawnej.
+- [ ] **Step 2:** Testy:
+
+```csharp
+usunięcie: złe hasło → 403; dobre → znikają konto, wyszukiwania, ulubione, archiwum, powiadomienia, subskrypcje push; wspólne oferty zostają
+błąd anulowania w Stripe → konto nie jest usuwane, komunikat dla użytkownika;  stary token po usunięciu → 401
+konto założone przez Google nie ma hasła → usunięcie po ponownym logowaniu Google
+rejestracja bez zgody na regulamin → 400;  zgoda zapisuje datę
+Google: podpis, odbiorca i email_verified sprawdzane; e-mail istniejącego konta → najpierw logowanie hasłem i dopiero połączenie
+demo: każdy zapis (POST, PUT, PATCH, DELETE) → 403; wyszukiwania demo nie wysyłają żadnych powiadomień
+```
+
+- [ ] **Step 3:** Zaimplementuj. Lista na `/portale` pochodzi z `PlatformCatalog`, nie jest wpisana ręcznie.
+- [ ] **Step 4:** Testy PASS. W przeglądarce: rejestracja, usunięcie konta testowego, demo, portal Stripe w trybie testowym.
+- [ ] **Step 5: Punkt commita:** `feat: usuwanie konta, logowanie Google, demo i strony publiczne`
+
+---
+
+### Task 21: Kolejne portale
+
+Może być zrobione po wdrożeniu, portal po portalu.
+
+**Files:**
+- Create: po jednym `Scraping/Portals/<Nazwa>Scraper.cs`, zapisane strony w `Fixtures/`, testy parsera
+- Modify: `tools/PortalProbe`, `PlatformCatalog.cs`, `PortalLink.cs`, strona właściwej kategorii
+
+- [ ] **Step 1:** Dopisz do `PortalProbe` kandydatów: Allegro Lokalnie, Vinted, Lento, Autoplac, Ovoko, Mobile.de, Morizon, Domiporta, Adresowo, Kleinanzeigen. Uruchom z VPS (5 prób na portal) i sprawdź, czy z kart da się odczytać tytuł, link i cenę.
+- [ ] **Step 2:** Pokaż użytkownikowi tabelę wyników. On wybiera portale. Zablokowane odpadają.
+- [ ] **Step 3:** Dla każdego wybranego portalu testy i scraper jak w zadaniu 6. Ceny w EUR zapisuj z walutą, bez przeliczania.
+- [ ] **Step 4:** `dotnet test tests/WyszukiwaczNet.Api.Tests`. Oczekiwane: PASS. W przeglądarce: jedno wyszukiwanie i jeden wklejony link na portal.
+- [ ] **Step 5: Punkt commita po każdym portalu:** `feat: portal <nazwa>`
+
+---
+
 ### Task 19: Wdrożenie na VPS
 
 Można je zrobić wcześniej, zaraz po części A. Wtedy po każdej funkcji z części B powtarza się tylko aktualizacja.
@@ -643,6 +700,6 @@ Można je zrobić wcześniej, zaraz po części A. Wtedy po każdej funkcji z cz
   - powrót na Pi: zatrzymać VPS, uruchomić usługi na Pi;
   - codzienny `pg_dump` kopiowany poza VPS.
 - [ ] **Step 4:** `dotnet test tests/WyszukiwaczNet.Api.Tests` i build obu rozwiązań. Oczekiwane: PASS, 0 błędów.
-- [ ] **Step 5: Warunek publicznego wdrożenia.** Nie wystawiać aplikacji, dopóki: (a) każdy endpoint z `userId` w `UsersController`, `OffersController` i `SubscriptionsController` odrzuca cudze id (osobne zadanie, sprawdzić dwoma kontami), (b) `CONFIG_KEY` jest wymieniony i usunięty z `DEPLOY_RASPBERRY.md`.
+- [ ] **Step 5: Warunek publicznego wdrożenia.** Nie wystawiać aplikacji, dopóki: (a) każdy endpoint z `userId` w `UsersController`, `OffersController` i `SubscriptionsController` odrzuca cudze id (osobne zadanie, sprawdzić dwoma kontami), (b) `CONFIG_KEY` jest wymieniony i usunięty z `DEPLOY_RASPBERRY.md`. Zanim założą konta obcy ludzie, musi być też gotowe zadanie 20; do tego czasu rejestracja na serwerze jest wyłączona.
 - [ ] **Step 6:** Wdrożenie wykonuje użytkownik według dokumentu. Sprawdźcie razem punkty z rozdziału 14 projektu.
 - [ ] **Step 7: Punkt commita:** `docs: wdrożenie na VPS`
